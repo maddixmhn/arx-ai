@@ -53,8 +53,19 @@
     }));
   }
 
-  /* ---------- light theme: ringed planet ---------- */
-  function planetScene(q) {
+  /* ---------- light theme / sky theme: ringed planet ---------- */
+  function planetScene(q, sky) {
+    const P = sky
+      ? { deep: "vec3(0.36,0.14,0.56)", sand: "vec3(0.96,0.48,0.26)", cream: "vec3(1.0,0.84,0.62)",
+          polar: "vec3(0.65,0.34,1.0)", rim: "vec3(1.0,0.46,0.82)", ringA: "vec3(0.98,0.56,0.28)",
+          ringB: "vec3(1.0,0.88,0.66)", ringC: "vec3(0.74,0.46,1.0)", air: 0xff9d5c,
+          grain: 0xd9a4ff, grain2: 0xffb570, stars: [0xffffff, 0xffc799, 0xd9a8ff, 0xff9e7a],
+          sun: 0xffd9b8, amb: 0x4c2c7a }
+      : { deep: "vec3(0.60,0.36,0.20)", sand: "vec3(0.88,0.66,0.40)", cream: "vec3(1.0,0.90,0.70)",
+          polar: "vec3(0.45,0.62,0.78)", rim: "vec3(0.30,0.62,1.0)", ringA: "vec3(0.80,0.60,0.40)",
+          ringB: "vec3(1.0,0.90,0.74)", ringC: "vec3(0.62,0.82,1.0)", air: 0x5bb4ff,
+          grain: 0x8fc9ff, grain2: 0xffdca6, stars: [0xffffff, 0xbfe0ff, 0xffe2b8, 0xd5c8ff],
+          sun: 0xfff1dc, amb: 0x36507a };
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
     camera.position.set(0, 0, 11);
@@ -83,10 +94,10 @@
           float warp = fbm(vP * vec3(3.0, 9.0, 3.0) + vec3(uTime * 0.02, 0.0, 0.0)) - 0.5;
           float lat = vP.y + warp * 0.085;
           float bands = 0.5 + 0.28*sin(lat*19.0) + 0.16*sin(lat*41.0+1.3) + 0.09*sin(lat*83.0);
-          vec3 deep = vec3(0.60,0.36,0.20), sand = vec3(0.88,0.66,0.40), cream = vec3(1.0,0.90,0.70);
+          vec3 deep = ${P.deep}, sand = ${P.sand}, cream = ${P.cream};
           vec3 c = mix(deep, sand, smoothstep(0.12,0.5,bands));
           c = mix(c, cream, smoothstep(0.52,0.9,bands));
-          c = mix(c, vec3(0.45,0.62,0.78), smoothstep(0.72,1.0,abs(vP.y)) * 0.65);
+          c = mix(c, ${P.polar}, smoothstep(0.72,1.0,abs(vP.y)) * 0.65);
           c *= 0.9 + 0.2 * fbm(vP * vec3(10.0, 34.0, 10.0));
           vec3 N = normalize(vW);
           float d = dot(N, uSun);
@@ -97,7 +108,7 @@
           float sh = step(0.0, k) * smoothstep(uIn-0.03, uIn+0.03, r) * (1.0 - smoothstep(uOut-0.05, uOut, r));
           light *= 1.0 - 0.55 * sh;
           float rim = pow(1.0 - max(dot(N, normalize(vV)), 0.0), 3.0);
-          vec3 col = c * (0.075 + 1.12 * light) + vec3(0.30,0.62,1.0) * rim * (0.12 + 0.6 * max(d, 0.0));
+          vec3 col = c * (0.075 + 1.12 * light) + ${P.rim} * rim * (0.12 + 0.6 * max(d, 0.0));
           gl_FragColor = vec4(col, 1.0);
         }`
     }));
@@ -106,7 +117,7 @@
     const pole = new THREE.Vector3(0, 1, 0).transformDirection(system.matrixWorld);
     planet.material.uniforms.uPole.value.copy(pole);
 
-    const air = atmosphere(1.385, 0x5bb4ff, 1.6, 0.8);
+    const air = atmosphere(1.385, P.air, 1.6, 0.8);
     system.add(air);
 
     // Rings: radius drives colour and gaps, and the planet throws its shadow on them.
@@ -126,8 +137,8 @@
           a *= 1.0 - 0.93 * smoothstep(0.620,0.635,t) * (1.0 - smoothstep(0.685,0.700,t));
           a *= 1.0 - 0.80 * smoothstep(0.880,0.885,t) * (1.0 - smoothstep(0.896,0.902,t));
           a *= 0.42 + 0.72 * grain;
-          vec3 c = mix(vec3(0.80,0.60,0.40), vec3(1.0,0.90,0.74), smoothstep(0.05,0.5,t));
-          c = mix(c, vec3(0.62,0.82,1.0), smoothstep(0.55,1.0,t) * 0.8);
+          vec3 c = mix(${P.ringA}, ${P.ringB}, smoothstep(0.05,0.5,t));
+          c = mix(c, ${P.ringC}, smoothstep(0.55,1.0,t) * 0.8);
           vec3 p = vWorld - uCenter;
           float along = dot(p, uSun);
           float off = length(p - uSun * along);
@@ -145,7 +156,7 @@
     for (let i = 0; i < gN; i++) {
       const r = rand(INNER, OUTER + 0.7);
       gs.push([r, Math.random() * TAU, 0.42 / Math.pow(r, 1.5), rand(-0.018, 0.018)]);
-      tint.set(r > 2.5 ? 0x8fc9ff : 0xffdca6).multiplyScalar(rand(0.4, 1));
+      tint.set(r > 2.5 ? P.grain : P.grain2).multiplyScalar(rand(0.4, 1));
       gc.set([tint.r, tint.g, tint.b], i * 3);
     }
     const gGeo = new THREE.BufferGeometry();
@@ -165,11 +176,11 @@
       return { m, r, a: i * 1.9, w: 0.42 / Math.pow(r, 1.5) * 2.2 };
     });
 
-    const stars = starField(q.low ? 900 : 2600, 24, 80, [0xffffff, 0xbfe0ff, 0xffe2b8, 0xd5c8ff], 0.17, 0.85, dot);
+    const stars = starField(q.low ? 900 : 2600, 24, 80, P.stars, 0.17, 0.85, dot);
     scene.add(stars);
-    const sun = new THREE.DirectionalLight(0xfff1dc, 1.5);
+    const sun = new THREE.DirectionalLight(P.sun, 1.5);
     sun.position.copy(SUN).multiplyScalar(20);
-    scene.add(sun, new THREE.AmbientLight(0x36507a, 0.55));
+    scene.add(sun, new THREE.AmbientLight(P.amb, 0.55));
 
     return {
       render(renderer, w, h, dt, t, view) {
@@ -397,13 +408,216 @@
     };
   }
 
+  /* ---------- sky theme: the parable itself — deep water, dry ground, air above ---------- */
+  function skyViewScene(q, dot) {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+    camera.position.set(0, 1.4, 10);
+    const root = new THREE.Group(); scene.add(root);
+
+    // Air: a dome from deep violet overhead to warm light at the horizon.
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(120, 32, 24),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false,
+        uniforms: {
+          top: { value: new THREE.Color(0x070316) },
+          mid: { value: new THREE.Color(0x3a1f7a) },
+          low: { value: new THREE.Color(0xff9d5c) }
+        },
+        vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+        fragmentShader: "uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = mix(low, mid, smoothstep(-0.02, 0.16, h)); c = mix(c, top, smoothstep(0.14, 0.62, h)); gl_FragColor = vec4(c, 1.0); }"
+      }));
+    scene.add(dome);
+
+    // Water: an animated surface shader with rolling swell and warm glints.
+    const waterGeo = new THREE.PlaneGeometry(120, 70, 120, 70);
+    const waterMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uTime: { value: 0 }, deep: { value: new THREE.Color(0x030a22) }, lift: { value: new THREE.Color(0x1a4c92) }, warm: { value: new THREE.Color(0xffb87a) }, hot: { value: new THREE.Color(0x9fd8ff) } },
+      vertexShader: "uniform float uTime; varying vec3 vW; varying float vH; void main(){ vec3 p = position; float w = sin(p.x * .32 + uTime * .8) * .34 + sin(p.y * .46 - uTime * .55) * .26 + sin((p.x + p.y) * .75 + uTime * 1.25) * .1 + sin((p.x - p.y) * 1.6 + uTime * 2.0) * .04; p.z += w; vH = w; vec4 wp = modelMatrix * vec4(p,1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }",
+      fragmentShader: "uniform vec3 deep; uniform vec3 lift; uniform vec3 warm; uniform vec3 hot; uniform float uTime; varying vec3 vW; varying float vH; void main(){ float d = clamp((-vW.z - 2.0) / 34.0, 0.0, 1.0); vec3 c = mix(lift, deep, d); float caust = sin(vW.x * 1.1 + uTime * .9 + vH * 3.0) * sin(vW.z * 1.4 - uTime * .7 + vH * 2.0); c += hot * pow(max(0.0, caust), 6.0) * .35; float glint = pow(max(0.0, sin(vW.x * 2.1 + uTime * 1.3 + vH * 5.0) * sin(vW.z * 1.7 - uTime * 1.0)), 10.0); c += warm * glint * .5; float horizon = smoothstep(27.0, 41.0, -vW.z); c = mix(c, warm * 1.05 + vec3(.12,.08,.02), horizon * .92); float foam = smoothstep(.25, .55, vH + .35) * smoothstep(.7, .95, horizon); c += vec3(.9,.75,.6) * foam * .35; gl_FragColor = vec4(c, .97); }"
+    });
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.rotation.x = -Math.PI / 2; water.position.set(0, -1.25, -22);
+    root.add(water);
+    const seaGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0x3f8fd8,
+      transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    seaGlow.position.set(0, -1.1, -12); seaGlow.scale.set(30, 10, 1); root.add(seaGlow);
+
+    // Dry ground: a dark ridge on the horizon with a thin warm rim of light.
+    const ridgeGeo = new THREE.PlaneGeometry(80, 6, 100, 12);
+    const pos = ridgeGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      const h = Math.sin(x * .16) * .35 + Math.sin(x * .4 + 1.2) * .18 + Math.sin(x * 1.1) * .07;
+      pos.setY(i, y + h * (1 + y * .12));
+    }
+    ridgeGeo.computeVertexNormals();
+    const ridge = new THREE.Mesh(ridgeGeo, new THREE.MeshStandardMaterial({ color: 0x120a24, roughness: .95, metalness: .05 }));
+    ridge.position.set(0, .15, -13.5); root.add(ridge);
+    const rimTex = canvasTexture(256, 8, (g) => {
+      const gr = g.createLinearGradient(0, 0, 256, 0);
+      gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(.3, "rgba(255,196,138,.9)");
+      gr.addColorStop(.62, "rgba(255,225,190,.95)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 256, 8);
+    });
+    const rimLine = new THREE.Mesh(new THREE.PlaneGeometry(80, .12),
+      new THREE.MeshBasicMaterial({ map: rimTex, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false }));
+    rimLine.position.set(0, .5, -13.42); root.add(rimLine);
+    const horizonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xffb072,
+      transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    horizonGlow.position.set(-6, .6, -16); horizonGlow.scale.set(26, 8, 1); root.add(horizonGlow);
+    const farRidge = new THREE.Mesh(ridgeGeo.clone(), new THREE.MeshBasicMaterial({ color: 0x2a1f52 }));
+    farRidge.position.set(0, .75, -21); farRidge.scale.set(1.6, 1.5, 1); root.add(farRidge);
+    // drifting mist over the water line
+    const mistTex = canvasTexture(256, 64, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, 64);
+      gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(.55, "rgba(255,200,170,.5)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 256, 64);
+    });
+    const mist = new THREE.Mesh(new THREE.PlaneGeometry(70, 4),
+      new THREE.MeshBasicMaterial({ map: mistTex, transparent: true, opacity: .38, blending: THREE.AdditiveBlending, depthWrite: false }));
+    mist.position.set(0, .1, -14.2); root.add(mist);
+    // aurora ribbons in the upper air
+    const auroras = [];
+    for (let i = 0; i < 3; i++) {
+      const geo = new THREE.PlaneGeometry(42, 7, 40, 1), posA = geo.attributes.position;
+      const mat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+        uniforms: { uTime: { value: 0 }, c1: { value: new THREE.Color(i === 1 ? 0xff9d5c : 0x8b5cff) }, c2: { value: new THREE.Color(i === 1 ? 0xffd39a : 0xd9a8ff) } },
+        vertexShader: "uniform float uTime; varying vec2 vUv; void main(){ vUv = uv; vec3 p = position; p.z += sin(p.x * .22 + uTime * .35 + 1.4) * 1.6 + sin(p.x * .5 - uTime * .2) * .5; p.y += sin(p.x * .18 + uTime * .25) * .6; gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0); }",
+        fragmentShader: "uniform float uTime; uniform vec3 c1; uniform vec3 c2; varying vec2 vUv; void main(){ float edge = smoothstep(0.0, .25, vUv.y) * (1.0 - smoothstep(.55, 1.0, vUv.y)); float band = .5 + .5 * sin(vUv.x * 26.0 + uTime * .8 + vUv.y * 8.0); float a = edge * (.22 + .2 * band); vec3 c = mix(c1, c2, smoothstep(.2, .9, vUv.y)); gl_FragColor = vec4(c, a * .55); }"
+      });
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set((i - 1) * 3, 6.6 + i * 1.3, -16 - i * 2);
+      m.rotation.set(-.12 + i * .05, .15 - i * .1, .04 - i * .05);
+      root.add(m); auroras.push(m);
+    }
+
+    // Light shafts falling from the air into the water.
+    function shaftTex() {
+      return canvasTexture(64, 256, (g) => {
+        const gr = g.createLinearGradient(0, 0, 0, 256);
+        gr.addColorStop(0, "rgba(255,214,170,.85)"); gr.addColorStop(.6, "rgba(255,180,120,.25)"); gr.addColorStop(1, "rgba(255,180,120,0)");
+        g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
+        const side = g.createLinearGradient(0, 0, 64, 0);
+        side.addColorStop(0, "rgba(0,0,0,0)"); side.addColorStop(.5, "rgba(0,0,0,1)"); side.addColorStop(1, "rgba(0,0,0,0)");
+        g.globalCompositeOperation = "destination-in"; g.fillStyle = side; g.fillRect(0, 0, 64, 256);
+      });
+    }
+    const st = shaftTex(), shafts = [];
+    for (let i = 0; i < 5; i++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6 + i * .35, 15),
+        new THREE.MeshBasicMaterial({ map: st, transparent: true, opacity: .28 - i * .03,
+          blending: THREE.AdditiveBlending, depthWrite: false }));
+      m.position.set(-5.4 + i * 2.6, .4, -7 - i * 1.2);
+      m.rotation.z = -.36 + i * .05; m.rotation.x = .18;
+      root.add(m); shafts.push({ m, o: Math.random() * TAU });
+    }
+
+    // Bubbles: a rising flock inside the water, and the one that broke the surface.
+    const bN = q.low ? 34 : 64, bubbles = [];
+    const bMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.09, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: .55,
+        blending: THREE.AdditiveBlending, depthWrite: false }), bN);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < bN; i++) {
+      bubbles.push({ x: rand(-14, 14), z: rand(-10, -22), y: rand(-3, .8), s: rand(.4, 1.5), v: rand(.16, .5), o: Math.random() * TAU });
+    }
+    root.add(bMesh);
+
+    const hero = new THREE.Group(); root.add(hero);
+    const heroMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uT: { value: 0 } },
+      vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }",
+      fragmentShader: "uniform float uT; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.4); float swirl = .5 + .5 * sin(vN.y * 9.0 + vN.x * 5.0 + uT * 1.6); vec3 c = mix(vec3(1.0,.72,.42), vec3(1.0,.95,.86), f); gl_FragColor = vec4(c, f * .85 + swirl * .06); }"
+    });
+    const heroBubble = new THREE.Mesh(new THREE.SphereGeometry(.66, 48, 32), heroMat);
+    hero.add(heroBubble);
+    const heroGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xffc89a,
+      transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }));
+    heroGlow.scale.setScalar(4.4); hero.add(heroGlow);
+    const heroCore = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xffe6c8,
+      transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
+    heroCore.scale.setScalar(1.1); hero.add(heroCore);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(.82, .012, 8, 90),
+      new THREE.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: .35,
+        blending: THREE.AdditiveBlending, depthWrite: false }));
+    halo.rotation.x = 1.15; hero.add(halo);
+    hero.position.set(-2.6, 1.7, -1.5);
+    const airBubbles = [];
+    for (let i = 0; i < 12; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xffe6cc,
+        transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
+      sp.scale.setScalar(rand(.12, .3)); root.add(sp);
+      airBubbles.push({ sp, x: rand(-6, 2), y0: rand(.6, .9), o: Math.random() * TAU, v: rand(.12, .26) });
+    }
+
+    // Stars and motes in the air above both.
+    const stars = starField(q.low ? 400 : 1100, 22, 80, [0xffffff, 0xffd9b8, 0xc9b6ff], .11, .75, dot);
+    scene.add(stars);
+    const motes = starField(q.low ? 90 : 220, 4, 14, [0xffc48a, 0xfff0d8, 0xc9b6ff], .045, .7, dot);
+    scene.add(motes);
+
+    const sun = new THREE.DirectionalLight(0xffd9b8, 1.3); sun.position.set(-6, 5, 6);
+    const under = new THREE.PointLight(0x7fb8ff, 1.2, 26); under.position.set(0, -2, -8);
+    scene.add(sun, under, new THREE.AmbientLight(0x45336e, .75));
+
+    return {
+      scene, camera,
+      update(dt, t, w, h, view) {
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        const wide = Math.min(1, w / 1100), narrow = Math.min(1, w / 760), s = view.scroll;
+        camera.position.set(view.mx * .7, 1.4 + view.my * .35 - (1 - narrow) * .2, 10 + s * 1.6);
+        camera.lookAt(0, .55 + s * .4, 0);
+        root.rotation.y = Math.sin(t * .05) * .025 + view.mx * .04;
+        waterMat.uniforms.uTime.value = t;
+        water.position.z = -22 + Math.sin(t * .08) * .6;
+        shafts.forEach((o, i) => { o.m.material.opacity = (.2 + .12 * Math.sin(t * .5 + o.o)); o.m.rotation.z += Math.sin(t * .2 + i) * .0002; });
+        bubbles.forEach((o, i) => {
+          o.y += dt * o.v;
+          if (o.y > .55) { o.y = -3.2; o.x = rand(-14, 14); }
+          dummy.position.set(o.x + Math.sin(t * 1.1 + o.o) * .18, o.y, o.z);
+          dummy.scale.setScalar(o.s * (.8 + .2 * Math.sin(t * 2 + o.o)));
+          dummy.updateMatrix(); bMesh.setMatrixAt(i, dummy.matrix);
+        });
+        bMesh.instanceMatrix.needsUpdate = true;
+        hero.position.y = 1.55 + Math.sin(t * .5) * .22;
+        hero.position.x = -2.4 + Math.sin(t * .23) * .35;
+        hero.rotation.y = t * .12;
+        heroGlow.material.opacity = .38 + .16 * (0.5 + .5 * Math.sin(t * .9));
+        auroras.forEach((a, i) => { a.material.uniforms.uTime.value = t + i * 2; });
+        mist.position.x = Math.sin(t * .1) * 2.2;
+        mist.material.opacity = .3 + .1 * Math.sin(t * .4);
+        halo.rotation.z = t * .35; halo.rotation.y = Math.sin(t * .3) * .3;
+        heroCore.material.opacity = .35 + .2 * Math.sin(t * 1.2);
+        airBubbles.forEach((b) => {
+          const k = (t * b.v + b.o) % 1;
+          b.sp.position.set(b.x + Math.sin(t + b.o) * .5, .55 + k * 4.2, -2 - b.o * .3);
+          b.sp.material.opacity = Math.sin(k * Math.PI) * .4;
+        });
+        heroMat.uniforms.uT.value = t;
+        heroBubble.scale.setScalar(1 + Math.sin(t * .8) * .03);
+        stars.rotation.y = t * .0025;
+        motes.rotation.y = -t * .01;
+      }
+    };
+  }
+
   /* ---------- one full-screen scene per theme ---------- */
   function fullScreen(part) {
     return {
       render(renderer, w, h, dt, t, view) {
         renderer.setViewport(0, 0, w, h);
         part.update(dt, t, w, h, view, false);
-        renderer.render(part.scene, part.camera);
+        if (part.bloom && composer && renderPass) {
+          renderPass.scene = part.scene; renderPass.camera = part.camera;
+          if (composer._w !== w || composer._h !== h) { composer.setSize(w, h); composer._w = w; composer._h = h; }
+          composer.render();
+        } else {
+          renderer.render(part.scene, part.camera);
+        }
       },
       scenes: [part.scene]
     };
@@ -475,7 +689,16 @@
   }
 
   /* ---------- lifecycle ---------- */
-  let renderer = null, current = null, raf = 0, last = 0, time = 0, still = false, low = false;
+  let renderer = null, current = null, raf = 0, last = 0, time = 0, still = false, low = false, themeName = "arx";
+  let composer = null, bloomPass = null, renderPass = null;
+  function ensureComposer() {
+    if (composer || !THREE.EffectComposer || !THREE.UnrealBloomPass || !THREE.RenderPass) return;
+    composer = new THREE.EffectComposer(renderer);
+    renderPass = new THREE.RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
+    composer.addPass(renderPass);
+    bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(1280, 800), .72, .62, .52);
+    composer.addPass(bloomPass);
+  }
   const view = { mx: 0, my: 0, scroll: 0, rtl: false };
 
   function dispose(scenes) {
@@ -519,10 +742,17 @@
 
   function setTheme(theme) {
     if (!renderer) return;
+    themeName = theme;
     if (current) dispose(current.scenes);
     renderer.setClearColor(0x000000, 0);
     const q = { low };
-    current = theme === "arx" ? fullScreen(coreScene(q, dotTexture())) : theme === "godseye" ? null : theme === "light" ? globeTheme(q) : theme === "galaxy" ? planetScene(q) : theme === "eye" ? fullScreen(eyeScene(q)) : globeTheme(q);
+    if (theme === "sky") {
+      if (!low && !still) ensureComposer();
+      current = fullScreen(skyViewScene(q, dotTexture()));
+      if (!low && !still && composer) current.bloom = true;
+    } else {
+      current = theme === "arx" ? fullScreen(coreScene(q, dotTexture())) : theme === "godseye" ? null : theme === "light" ? globeTheme(q) : theme === "galaxy" ? planetScene(q) : theme === "eye" ? fullScreen(eyeScene(q)) : globeTheme(q);
+    }
     if (still) { time = 6; draw(performance.now()); setTimeout(() => draw(performance.now()), 900); }
   }
 
@@ -542,6 +772,14 @@
       document.addEventListener("visibilitychange", play);
       play();
     },
-    setTheme
+    setTheme,
+    setQuality(nextLow) {
+      low = !!nextLow;
+      if (!renderer) return;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1 : 1.75));
+      setTheme(themeName);
+      draw(performance.now());
+    },
+    isLow: function () { return low; }
   };
 })();
