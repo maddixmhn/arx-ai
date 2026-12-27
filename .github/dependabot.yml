@@ -1,0 +1,35 @@
+# Dependabot runs on GitHub. Security fixes come as one pull request per ecosystem.
+# Other upgrades follow the upstream project, so they are off here.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - "/"
+      - "/arx"
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    groups:
+      security: { applies-to: security-updates, patterns: ["*"] }
+  - package-ecosystem: pip
+    directories:
+      - "/arx/engine"
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    groups:
+      security: { applies-to: security-updates, patterns: ["*"] }
+  - package-ecosystem: cargo
+    directories:
+      - "/native/hyprland-snap-shot"
+      - "/native/kde-snap-shot"
+      - "/native/resource-monitor"
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    groups:
+      security: { applies-to: security-updates, patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    groups:
+      security: { applies-to: security-updates, patterns: ["*"] }
