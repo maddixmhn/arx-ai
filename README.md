@@ -9,6 +9,8 @@
 
 A desktop and web workspace for running agents, with ARX screens and plugins.
 
+[فارسی](README.fa.md)
+
 </div>
 
 ---
