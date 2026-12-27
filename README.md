@@ -1,4 +1,17 @@
+<div align="center">
+
+<img src="./.github/arx-mark-dark.svg#gh-light-mode-only" width="88" alt="ARX">
+<img src="./.github/arx-mark-light.svg#gh-dark-mode-only" width="88" alt="ARX">
+
 # ARX AI
+
+**Your agents, one workspace.**
+
+A desktop and web workspace for running agents, with ARX screens and plugins.
+
+</div>
+
+---
 
 One window for coding agents, local models and the ARX screens.
 
