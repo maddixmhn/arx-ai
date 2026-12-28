@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* ARX showcase contract test: static contract/i18n/asset checks + optional browser run.
  * Usage: node arx/public/showcase/contract.test.mjs
- * Optional: PLAYWRIGHT_MODULE=/path/to/playwright node ...
+ * Optional: PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node ...
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -41,9 +41,9 @@ check("dynamic i18n parity", enDynKeys.length === faDynKeys.length &&
 const refs = [
   ...html.matchAll(/(?:src|href)="\/showcase\/([^"]+)"/g),
   ...fs.readdirSync(dir).filter((f) => f.endsWith(".css") || f.endsWith(".js"))
-    .flatMap((f) => [...read(f).matchAll(/url\(([^)]+)\)/g)]
-      .map((m) => ({ 1: m[1].replace(/^["']|["']$/g, "") })))
-].map((m) => m[1].split("?")[0].replace(/^\/showcase\//, ""))
+    .flatMap((f) => [...read(f).matchAll(/url\(([^)]+)\)/g)])
+      .map((m) => ({ 1: m[1].replace(/^["']|["']$/g, "").replace(/^\/showcase\//, "") }))
+].map((m) => m[1].split("?")[0])
   .filter((p) => !p.startsWith("data:") && !p.startsWith("http"));
 const missing = [...new Set(refs)].filter((r) => !fs.existsSync(path.join(dir, r)));
 check("local assets exist", missing.length === 0, `${new Set(refs).size} refs${missing.length ? ": " + missing.join(", ") : ""}`);
