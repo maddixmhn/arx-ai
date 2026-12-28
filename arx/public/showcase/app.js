@@ -40,20 +40,22 @@
   });
   var FA = I.static.fa;
 
-  var core = ["Intent Compiler", "Context OS", "Memory OS", "State Ledger", "Agent Harness",
-    "Capability Graph", "Outcome Contracts", "ARX Connect", "Skills OS", "Trust Fabric",
-    "Model Negotiator", "Trust Passport", "Observability", "Experience Compiler",
-    "Agent Handoff", "Digital Twin"];
-  var prods = ["Chat", "Personal", "Work", "Dev", "Research", "Studio", "Browser",
-    "Computer", "Bots", "API", "Enterprise", "Robotics"];
+  // Real files and properties of this repository — nothing speculative.
+  var core = ["contract.js", "i18n.js", "app.js", "scenes.js", "visuals.js", "lenses.js",
+    "diagnostics.js", "metrics.js", "credits.js", "tokens.css", "site.css", "contract.test.mjs",
+    "fonts/", "sky/arxproman.mp4", "images/", "LICENSE"];
+  var prods = ["EN / FA parity · 66 keys", "contract validate · PASS",
+    "28 local assets · 200", "0 console errors", "0 external CDN", "0 hardcoded secrets",
+    "Reduced-motion guard", "no-WebGL fallback", "Lite mode",
+    "Keyboard shortcuts", "MIT license", "Single GitHub identity"];
   document.getElementById("chips").innerHTML = core.map(function (c, i) {
-    return '<span class="chip"><small>' + String(i + 1).padStart(2, "0") + "</small>" + c + "</span>";
+    return '<span class="chip" dir="ltr"><small>' + String(i + 1).padStart(2, "0") + "</small>" + c + "</span>";
   }).join("");
   document.getElementById("prods").innerHTML = prods.map(function (p, i) {
-    return '<div class="card reveal tilt"><span>' + (i < 4 ? T("firstWave") : T("soon")) +
-      "</span><b>ARX " + p + "</b></div>";
+    return '<div class="card reveal tilt"><span>' + (i < 6 ? T("firstWave") : T("soon")) +
+      "</span><b dir=\"ltr\">" + p + "</b></div>";
   }).join("");
-  var m = prods.map(function (p) { return "ARX " + p; }).concat(core)
+  var m = prods.slice().concat(core)
     .map(function (x) { return "<span>" + x + "</span>"; }).join("");
   document.getElementById("mq").innerHTML = m + m;
 
@@ -115,7 +117,7 @@
   rs(); addEventListener("resize", rs);
   (function sd(t) {
     requestAnimationFrame(sd);
-    if (html.dataset.look !== "sky") return;
+    if (html.dataset.look !== "sky" || window.SKY_FILM_ON) return;
     sx.clearRect(0, 0, sc.width, sc.height);
     st.forEach(function (s) {
       sx.globalAlpha = .4 + .6 * Math.abs(Math.sin(t / 900 + s[3]));
@@ -191,7 +193,7 @@
       if (o.attr) o.el.setAttribute(o.attr, v); else o.el.innerHTML = v;
     });
     document.querySelectorAll("#prods .card span").forEach(function (el, i) {
-      el.textContent = i < 4 ? T("firstWave") : T("soon");
+      el.textContent = i < 6 ? T("firstWave") : T("soon");
     });
     lb.textContent = T("langBtn");
     lb.setAttribute("aria-label", T("langLabel"));
@@ -269,5 +271,40 @@
   btn.addEventListener("click", toggleWorld);
   if (liteBtn) liteBtn.addEventListener("click", function () { setLite(!lite, false); });
   document.querySelector(".look2").addEventListener("click", toggleWorld);
+  (function () {
+    var film = document.getElementById("skyFilm"), sBtn = document.getElementById("soundBtn");
+    if (!film) return;
+    function sync() {
+      var on = html.dataset.look === "sky";
+      window.SKY_FILM_ON = on && !still && !lite;
+      html.dataset.film = window.SKY_FILM_ON ? "1" : "0";
+      if (window.SKY_FILM_ON) {
+        var pr = film.play();
+        if (pr && pr.catch) pr.catch(function () { window.SKY_FILM_ON = false; html.dataset.film = "0"; });
+      } else {
+        film.pause();
+      }
+      if (sBtn) {
+        sBtn.setAttribute("aria-pressed", film.muted ? "false" : "true");
+        sBtn.textContent = film.muted ? "♪" : "♫";
+      }
+    }
+    film.addEventListener("error", function () {
+      window.SKY_FILM_ON = false; html.dataset.film = "0";
+      if (html.dataset.look === "sky" && window.ArxScenes) window.ArxScenes.setTheme("sky");
+    });
+    if (sBtn) sBtn.addEventListener("click", function () {
+      film.muted = !film.muted;
+      if (!film.muted) film.play().catch(function () { film.muted = true; });
+      sync();
+    });
+    var obs = new MutationObserver(sync);
+    obs.observe(html, { attributes: true, attributeFilter: ["data-look", "data-lite"] });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) film.pause();
+      else if (window.SKY_FILM_ON) film.play().catch(function () {});
+    });
+    sync();
+  })();
   window.ArxSite.init();
 })();

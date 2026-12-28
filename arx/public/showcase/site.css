@@ -12,8 +12,15 @@ html[data-look="earth"] .sky,html[data-look="sky"] .earth{opacity:0}
 #cube3d{position:absolute;inset:0}
 #stage3d{position:fixed;inset:0;z-index:0;pointer-events:none;transition:opacity 1.2s}
 html[data-look="sky"] #stage3d{opacity:1}
-html[data-look="sky"] #stage3d:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,5,24,.55),rgba(10,5,24,.42) 42%,rgba(10,5,24,.38) 64%,rgba(10,5,24,.5))}
-@media(max-width:760px){html[data-look="sky"] #stage3d:after{background:linear-gradient(180deg,rgba(10,5,24,.78),rgba(10,5,24,.62) 55%,rgba(10,5,24,.25))}}
+#skyFilm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity 1.2s}
+html[data-look="sky"] #skyFilm{opacity:1}
+html[data-film="1"] #cube3d{opacity:0}
+html[data-film="1"] .world,html[data-film="1"] .marquee,html[data-film="1"] #flight{animation:none!important;opacity:0!important}
+html[data-film="1"] .hero .sky-t,html[data-film="1"] .sigil,html[data-film="1"] .hero .type{visibility:hidden}
+.sound{display:none}
+html[data-look="sky"] .sound{display:inline-flex}
+html[data-look="sky"] #stage3d:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,5,24,.3),rgba(10,5,24,.2) 42%,rgba(10,5,24,.18) 64%,rgba(10,5,24,.28))}
+@media(max-width:760px){html[data-look="sky"] #stage3d:after{background:linear-gradient(180deg,rgba(10,5,24,.48),rgba(10,5,24,.34) 55%,rgba(10,5,24,.22))}}
 .sky .l{position:absolute;inset:-6%;background-position:center;background-size:cover}
 .sky .poster,.sky .realm{opacity:0}
 .sky .neb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:float 18s ease-in-out infinite alternate}
@@ -118,7 +125,7 @@ html[lang="fa"] .marquee div{animation-name:mqr}
 :focus-visible{outline:2px solid var(--a);outline-offset:3px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-.no-webgl #stage3d{opacity:0}
+.no-webgl #cube3d{opacity:0}
 .no-webgl .earth .glow{opacity:1.6}
 .no-webgl .sky .neb{opacity:.85}
 .lens-row{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 18px}
@@ -164,3 +171,8 @@ footer{border-top:1px solid var(--line)}
 .credit{padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--glass)}
 .credit b{color:var(--ink);font-weight:600}
 html[lang="fa"] .credits{letter-spacing:0;font-family:inherit}
+
+.sigil{display:none;position:absolute;top:26px;left:34px;align-items:center;gap:10px;color:#ffe2c0;font:600 13px/1 ui-monospace,monospace;letter-spacing:.18em;opacity:.85;text-shadow:0 0 18px rgba(255,190,120,.45)}
+.sigil .inf{font:400 30px/1 Georgia,serif;color:#ffd6a0}
+html[data-look="sky"] .sigil{display:flex}
+@media(max-width:760px){.sigil{top:14px;left:18px;opacity:.6}.sigil .inf{font-size:22px}}
