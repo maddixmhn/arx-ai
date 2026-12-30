@@ -2101,7 +2101,10 @@ const THROUGH_LAST_ITEM_ROUTE = new RegExp(`^.*${ITEM_ROUTE}`);
 // A link without its scheme and anything past the item: ".../pull/12/files?w=1" is ".../pull/12".
 const canonicalLink = (link: string) => {
   const bare = stripTrailingSeparators(
-    link.toLowerCase().replace(/^https?:\/\//, "").split(/[?#]/, 1)[0]!,
+    link
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .split(/[?#]/, 1)[0]!,
     true,
   );
   return THROUGH_LAST_ITEM_ROUTE.exec(bare)?.[0] ?? bare;

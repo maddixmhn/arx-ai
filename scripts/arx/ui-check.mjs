@@ -74,7 +74,10 @@ try {
     await page.goto(`${base}/arx`);
     const frame = page.frameLocator('iframe[title="ARX"]');
     await frame.getByText("module=anatomy").waitFor();
-    assert.equal(await frame.locator("body").evaluate((body) => body.ownerDocument.contentType), "text/plain");
+    assert.equal(
+      await frame.locator("body").evaluate((body) => body.ownerDocument.contentType),
+      "text/plain",
+    );
     await page.getByRole("button", { name: "Globe" }).click();
     await page.frameLocator('iframe[title="ARX"]').getByText("module=globe").waitFor();
     await page.locator('button[aria-pressed="true"]', { hasText: "Globe" }).waitFor();

@@ -1208,8 +1208,7 @@ function stripBoldMarkers(text: string): string {
 }
 
 const unlinkedText = (markdown: string) =>
-  summaryLinkLabels(markdown, true)
-    .replace(/^[ \t]*(?:#{1,6}|[-*+]|\d+\.)[ \t]+/gm, "");
+  summaryLinkLabels(markdown, true).replace(/^[ \t]*(?:#{1,6}|[-*+]|\d+\.)[ \t]+/gm, "");
 
 const plainText = (unlinked: string) =>
   stripBoldMarkers(unlinked)

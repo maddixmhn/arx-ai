@@ -27,7 +27,11 @@ function replaceStyles(svg: string, render: (open: string, css: string, close: s
       continue;
     }
     result += svg.slice(cursor, match.index);
-    result += render(svg.slice(match.index, openEnd + 1), svg.slice(openEnd + 1, close.index), close[0]);
+    result += render(
+      svg.slice(match.index, openEnd + 1),
+      svg.slice(openEnd + 1, close.index),
+      close[0],
+    );
     cursor = starts.lastIndex = ends.lastIndex;
   }
   return result + svg.slice(cursor);

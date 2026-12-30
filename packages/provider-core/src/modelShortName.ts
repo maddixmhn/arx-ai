@@ -65,9 +65,7 @@ function nonVersionWords(text: string): ReadonlyArray<string> {
     const start = part.indexOf("(");
     return start < 0 || !part.endsWith(")") ? part : part.slice(0, start) + " ";
   });
-  return words
-    .split(/[\s-]+/)
-    .filter((word) => word.length > 0 && !VERSION.test(word));
+  return words.split(/[\s-]+/).filter((word) => word.length > 0 && !VERSION.test(word));
 }
 
 function namesModel(text: string): boolean {

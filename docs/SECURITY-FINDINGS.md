@@ -2,12 +2,12 @@
 
 Locations use the supplied line numbers. A repeated location counts once per alert. This is a source review, with no new CodeQL run.
 
-| Supplied group | Repaired | Not a fault | Not reached |
-| --- | ---: | ---: | ---: |
-| JavaScript before the regex alerts | 4 | 36 | 0 |
-| JavaScript regex alerts | 71 | 13 | 0 |
-| Python | 10 | 0 | 0 |
-| Total | 85 | 49 | 0 |
+| Supplied group                     | Repaired | Not a fault | Not reached |
+| ---------------------------------- | -------: | ----------: | ----------: |
+| JavaScript before the regex alerts |        4 |          36 |           0 |
+| JavaScript regex alerts            |       71 |          13 |           0 |
+| Python                             |       10 |           0 |           0 |
+| Total                              |       85 |          49 |           0 |
 
 The 134 rows include both reports at paletteSearch.ts 2102. Repaired means changed in this worktree. Closure still needs a fresh scan. Treat workspace text, tool output, remote responses, provider labels, Markdown and SVG as potentially long. Local scenarios and fixtures have narrower inputs.
 

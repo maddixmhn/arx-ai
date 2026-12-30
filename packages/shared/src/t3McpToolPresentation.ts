@@ -508,7 +508,10 @@ export function splitQualifiedMcpTool(value: string) {
 }
 
 export function normalizeT3McpToolLabel(value: string): string {
-  return value.trimEnd().replace(/\scompleted?$/i, "").trim();
+  return value
+    .trimEnd()
+    .replace(/\scompleted?$/i, "")
+    .trim();
 }
 
 // Timelines resolve every work row's tool name on each update; names repeat across updates.

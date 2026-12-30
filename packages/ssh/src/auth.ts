@@ -280,9 +280,10 @@ export function isSshAuthFailure(error: unknown): boolean {
   const normalized = message.toLowerCase();
   const close = normalized.lastIndexOf(")");
   return (
-    (close >= 0 && /permission denied \((?:publickey|password|keyboard-interactive|hostbased|gssapi-with-mic)/u.test(
-      normalized.slice(0, close),
-    )) ||
+    (close >= 0 &&
+      /permission denied \((?:publickey|password|keyboard-interactive|hostbased|gssapi-with-mic)/u.test(
+        normalized.slice(0, close),
+      )) ||
     /authentication failed/u.test(normalized) ||
     /too many authentication failures/u.test(normalized)
   );
@@ -293,7 +294,9 @@ export function isSshAgentSigningFailure(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   const prefix = "sign_and_send_pubkey: signing failed for ";
   return (
-    /sign_and_send_pubkey: signing failed: (?:agent refused operation|communication with agent failed)/u.test(message) ||
+    /sign_and_send_pubkey: signing failed: (?:agent refused operation|communication with agent failed)/u.test(
+      message,
+    ) ||
     message.split("\n").some((line) => {
       const start = line.indexOf(prefix);
       return start >= 0 && line.includes(" from agent:", start + prefix.length);

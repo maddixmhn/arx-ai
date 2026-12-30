@@ -181,7 +181,7 @@ function previewRecord(body: string, index: number): PreviewAnnotationContextRec
   const elements: NonNullable<PreviewAnnotationContextRecord["elements"]>[number][] = [];
   const open = "<element_context>\n";
   const close = "\n</element_context>";
-  for (let offset = 0; ; ) {
+  for (let offset = 0; ;) {
     const start = body.indexOf(open, offset);
     if (start < 0) break;
     const stop = body.indexOf(close, start + open.length);
@@ -466,9 +466,9 @@ export function upgradeLegacyContextMessage(text: string): UpgradedLegacyContext
   if (tokens && tokens[0].length > 0) {
     const preceding = rest.slice(0, tokens.index);
     if (
-      "preview_annotation".test(preceding) ||
-      "element_context".test(preceding) ||
-      "terminal_context".test(preceding)
+      stripTrailing(preceding, "preview_annotation") !== null ||
+      stripTrailing(preceding, "element_context") !== null ||
+      stripTrailing(preceding, "terminal_context") !== null
     ) {
       trailingReviewTokens.push(
         ...Array.from(tokens[0].matchAll(reviewTokenPattern), (m) => Number(m[1])),
