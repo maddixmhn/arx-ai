@@ -661,15 +661,22 @@ const WINDOW_KIND_ORDER: Record<ServerProviderUsageWindow["kind"], number> = {
   other: 3,
 };
 
+// "Claude and GPT · Weekly" and "gemini session" both start with the family's name.
+function windowFamily(label: string): string | undefined {
+  if (/[\r\n\u2028\u2029]/.test(label)) return undefined;
+  const dot = label.indexOf(" · ", 1);
+  if (dot > 0 && dot + 3 < label.length) return label.slice(0, dot).trim();
+  const kind = [" session", " weekly"].find((end) => label.length > end.length && label.endsWith(end));
+  return kind && label.slice(0, -kind.length).trim();
+}
+
 function antigravityWindowGroup(window: Pick<ServerProviderUsageWindow, "id" | "label">): {
   readonly rank: number;
   readonly key: string;
 } {
   // Older servers separate the family with a dot. The primary family now omits its name.
   const label = window.label.trim().toLowerCase();
-  const labelGroup = label
-    .match(/^(?!.*[\r\n\u2028\u2029])(.+?)(?: · .+| session| weekly)$/)?.[1]
-    ?.trim();
+  const labelGroup = windowFamily(label);
   const idPrefix = window.id.match(/^(.+)-[^-]+$/)?.[1]?.toLowerCase();
   const key =
     idPrefix ?? (labelGroup !== "antigravity" ? labelGroup : null) ?? window.id.toLowerCase();
