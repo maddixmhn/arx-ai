@@ -1,3 +1,4 @@
+import { stripTrailingSeparators } from "@t3tools/shared/path";
 import type {
   EnvironmentId,
   ProjectId,
@@ -140,7 +141,7 @@ export function resolvePullRequestPreviewTarget({
 }
 
 function trimmedRepositoryPath(path: string): string {
-  return canonicalRepositoryPath(path.replace(/^\/+|\/+$/g, ""));
+  return canonicalRepositoryPath(stripTrailingSeparators(path.replace(/^\/+/, ""), true));
 }
 
 function webUrlRepositoryPath(webUrl: string | undefined): string | null {

@@ -59,8 +59,8 @@ def iptv_list(args: dict) -> dict:
         label = f"category {category} ({CATEGORIES[category]})"
     try:
         text = _load(url)
-    except Exception as exc:
-        return {"error": f"playlist unavailable: {str(exc)[:120]}"}
+    except Exception:
+        return {"error": "playlist unavailable"}
     channels = []
     name = None
     group = ""

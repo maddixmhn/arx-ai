@@ -273,7 +273,7 @@ const mcpServerNameBase = (name: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9_-]+/g, "-")
     .replace(/^[^a-z]+/, "")
-    .replace(/-+$/, "")
+    .replace(/(?<!-)-+$/, "")
     .slice(0, MCP_SERVER_NAME_MAX_CHARS) || "server";
 
 const numberedMcpServerName = (base: string, suffix: number) =>

@@ -484,8 +484,9 @@ def api_science_run(payload: dict = Body(default={})):
         return JSONResponse({"error": "args must be an object"}, status_code=400)
     try:
         return tool.run(args)
-    except Exception as exc:
-        return JSONResponse({"error": str(exc)[:200]}, status_code=400)
+    except Exception:
+        logger.exception("Science tool failed")
+        return JSONResponse({"error": "Science tool failed"}, status_code=400)
 
 
 @app.post("/api/trading/backtest")
@@ -823,8 +824,9 @@ def api_speak(payload: dict = Body(default={})):
     try:
         ok = tts_speak(text)
         return {"ok": bool(ok)}
-    except Exception as e:
-        return {"ok": False, "error": str(e)}
+    except Exception:
+        logger.exception("Speech failed")
+        return {"ok": False, "error": "Speech failed"}
 
 @app.post("/api/confirm")
 async def api_confirm(request: Request):

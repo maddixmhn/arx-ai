@@ -500,8 +500,15 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = T3_MCP_TOOL_
 
 export const T3_MCP_TOOL_NAMES: ReadonlySet<string> = new Set(Object.keys(T3_MCP_TOOLS));
 
-function normalizeT3McpToolLabel(value: string): string {
-  return value.replace(/\s+(?:complete|completed)\s*$/i, "").trim();
+export function splitQualifiedMcpTool(value: string) {
+  if (!/^mcp__/i.test(value) || /[\r\n\u2028\u2029]/.test(value)) return null;
+  const separator = value.indexOf("__", 6);
+  if (separator < 0 || separator + 2 === value.length) return null;
+  return { server: value.slice(5, separator), tool: value.slice(separator + 2) };
+}
+
+export function normalizeT3McpToolLabel(value: string): string {
+  return value.trimEnd().replace(/\scompleted?$/i, "").trim();
 }
 
 // Timelines resolve every work row's tool name on each update; names repeat across updates.
@@ -523,18 +530,13 @@ function resolveT3McpToolName(value: string): string | null {
 // ACP tool prefixes vary; match loosely but require a known display-name entry.
 function parseT3McpToolName(value: string): string | null {
   const label = normalizeT3McpToolLabel(value);
-  const mcpMatch = /^mcp__(?<server>.+?)__(?<tool>.+)$/i.exec(label);
-  if (mcpMatch?.groups) {
-    const { server, tool } = mcpMatch.groups;
-    return server !== undefined &&
-      tool !== undefined &&
-      T3_MCP_SERVER_ALIASES.has(server.toLowerCase())
-      ? tool
-      : null;
+  const qualified = splitQualifiedMcpTool(label);
+  if (qualified) {
+    return T3_MCP_SERVER_ALIASES.has(qualified.server.toLowerCase()) ? qualified.tool : null;
   }
 
   const namespaceMatch =
-    /^(?<server>t3[-_]code[-_]direct|t3-code|t3_code|t3code)(?:[.:/]|\s*·\s*)(?<tool>.+)$/i.exec(
+    /^(?<server>t3[-_]code[-_]direct|t3-code|t3_code|t3code)(?:[.:/]|\s*·\s*(?=\S))(?<tool>.+)$/i.exec(
       label,
     );
   if (namespaceMatch?.groups) {

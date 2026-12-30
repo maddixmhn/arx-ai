@@ -5,7 +5,9 @@ engine/data/rd-drafts (gitignored) — never auto-activated.
 """
 
 import json
+import os
 import re
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -56,8 +58,8 @@ def topic_scan(args: dict) -> dict:
         req = urllib.request.Request(url, headers={"User-Agent": "arx-os/rd"})
         with urllib.request.urlopen(req, timeout=25) as r:
             html = r.read().decode("utf-8", errors="replace")
-    except Exception as exc:
-        return {"error": f"topic page unavailable: {str(exc)[:120]}", "url": url}
+    except Exception:
+        return {"error": "topic page unavailable", "url": url}
     names = set()
     for m in re.finditer(r'href="/([\w.-]+/[\w.-]+)"', html):
         owner, name = m.group(1).split("/", 1)
@@ -141,7 +143,14 @@ def research_draft_skill(args: dict) -> dict:
         "- No secrets, no blind installs, cite sources, label inference vs observation.",
         "",
     ]
-    path.write_text("\n".join(lines), encoding="utf-8")
+    # Replace the directory entry without following an existing link.
+    draft = tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=DRAFTS, delete=False)
+    try:
+        with draft:
+            draft.write("\n".join(lines))
+        os.replace(draft.name, path)
+    finally:
+        Path(draft.name).unlink(missing_ok=True)
     vet_candidates({"repos": [r for r in (args.get("repos") or []) if isinstance(r, str)],
                     "verdict": "drafted", "reason": name})
     return {"path": str(path), "staged": True, "activated": False,

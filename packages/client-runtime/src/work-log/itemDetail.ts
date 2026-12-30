@@ -518,12 +518,14 @@ export function fileReadExcerpt(item: OrchestrationV2TurnItem): FileReadExcerpt 
   }
   if (!path) return null;
 
+  // Only scan reminder bodies when the required terminator is at the end.
+  const reminder = /<\/system-reminder>\r?\n?$/.test(raw);
   const eof =
-    /\r?\n\r?\n\(End of file - total (\d+) lines\)(?:\r?\n\r?\n(<system-reminder>[\s\S]*<\/system-reminder>))?\r?\n?$/.exec(
+    (reminder ? /\r?\n\r?\n\(End of file - total (\d+) lines\)(?:\r?\n\r?\n(<system-reminder>[\s\S]*<\/system-reminder>))?\r?\n?$/ : /\r?\n\r?\n\(End of file - total (\d+) lines\)\r?\n?$/).exec(
       raw,
     );
   const continuation =
-    /\r?\n\r?\n(\[(?:Showing lines (\d+)-\d+ of \d+(?: \([^)\r\n]*\))?\.|\d+ more lines in file\.) Use offset=\d+ to continue\.\]|\((?:Output capped at [^)\r\n]+\. )?Showing lines (\d+)-\d+(?: of \d+)?\. Use offset=\d+ to continue\.\)(?:\r?\n\r?\n<system-reminder>[\s\S]*<\/system-reminder>)?)\r?\n?$/.exec(
+    (reminder ? /\r?\n\r?\n(\[(?:Showing lines (\d+)-\d+ of \d+(?: \([^)\r\n]*\))?\.|\d+ more lines in file\.) Use offset=\d+ to continue\.\]|\((?:Output capped at [^)\r\n]+\. )?Showing lines (\d+)-\d+(?: of \d+)?\. Use offset=\d+ to continue\.\)(?:\r?\n\r?\n<system-reminder>[\s\S]*<\/system-reminder>)?)\r?\n?$/ : /\r?\n\r?\n(\[(?:Showing lines (\d+)-\d+ of \d+(?: \([^)\r\n]*\))?\.|\d+ more lines in file\.) Use offset=\d+ to continue\.\]|\((?:Output capped at [^)\r\n]+\. )?Showing lines (\d+)-\d+(?: of \d+)?\. Use offset=\d+ to continue\.\))\r?\n?$/).exec(
       raw,
     );
   const note = continuation?.[1] ?? eof?.[2]?.trim();

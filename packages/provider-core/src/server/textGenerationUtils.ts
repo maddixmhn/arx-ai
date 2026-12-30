@@ -38,7 +38,7 @@ function sliceWholeGraphemes(value: string, maxUnits: number): string {
 
 export function sanitizeCommitSubject(raw: string): string {
   const singleLine = raw.trim().split(/\r?\n/g)[0]?.trim() ?? "";
-  const withoutTrailingPeriod = singleLine.replace(/[.]+$/g, "").trim();
+  const withoutTrailingPeriod = singleLine.replace(/(?<!\.)\.+$/g, "").trim();
   if (withoutTrailingPeriod.length === 0) {
     return "Update project files";
   }

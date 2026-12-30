@@ -1098,6 +1098,32 @@ function stripMarkdownLinks(text: string): string {
   return out + text.slice(cursor);
 }
 
+function protectWorkflowCode(line: string, code: string[]) {
+  const runs = Array.from(line.matchAll(/(`+)/g));
+  const next = new Map<number, number>();
+  const ends = new Map<number, number>();
+  for (let i = runs.length - 1; i >= 0; i--) {
+    const size = runs[i]![0].length;
+    const end = next.get(size);
+    if (end !== undefined) ends.set(i, end);
+    next.set(size, i);
+  }
+  let result = "";
+  let cursor = 0;
+  for (let i = 0; i < runs.length; i++) {
+    const end = ends.get(i);
+    if (end === undefined) continue;
+    const open = runs[i]!;
+    const close = runs[end]!;
+    result += line.slice(cursor, open.index);
+    const inner = line.slice(open.index + open[0].length, close.index);
+    result += `\0${code.push(inner) - 1}\0`;
+    cursor = close.index + close[0].length;
+    i = end;
+  }
+  return result + line.slice(cursor);
+}
+
 /**
  * The first prose sentence of a reply, as one line of plain text: headings, tables, and fenced
  * code blocks are skipped; indented text is a fallback. List marks, code, emphasis, and links read as words.
@@ -1145,10 +1171,10 @@ export function workflowOneLine(text: string): string {
     indented?.trim() ??
     "";
   const code: string[] = [];
-  const stripped = line
-    .replace(/^(?:>\s*)+/, "")
-    .replace(/^([-*]|\d+\.)\s+/, "")
-    .replace(/(`+)(.+?)\1(?!`)/g, (_, _ticks, inner: string) => `\0${code.push(inner) - 1}\0`);
+  const stripped = protectWorkflowCode(
+    line.replace(/^(?:>\s*)+/, "").replace(/^([-*]|\d+\.)\s+/, ""),
+    code,
+  );
   const plain = stripMarkdownLinks(stripped)
     .replace(/(?<![\p{L}\p{M}\p{N}_/])(__|_)(\S(?:.*?\S)?)\1(?![\p{L}\p{M}\p{N}_/])/gu, "$2")
     // A glob star is not an emphasis delimiter: none opens beside a path separator or as `*.ext`,

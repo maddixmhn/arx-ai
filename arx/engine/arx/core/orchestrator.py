@@ -266,8 +266,9 @@ class Orchestrator:
         # Safe tool or unsafe tool in "auto" mode: execute it.
         try:
             tool_result = self.registry.execute(tool_name, args)
-        except Exception as exc:
-            error_text = "خطا در اجرای ابزار %s: %s" % (tool_name, exc)
+        except Exception:
+            logger.exception("Tool %s failed", tool_name)
+            error_text = "خطا در اجرای ابزار %s" % tool_name
             self.conv.add("assistant", error_text)
             self.events.append({"type": "error", "text": error_text})
             return {"type": "text", "text": error_text}
@@ -440,8 +441,9 @@ class Orchestrator:
         self.registry.record_approval(tool_name)
         try:
             tool_result = self.registry.execute(tool_name, args)
-        except Exception as exc:
-            error_text = "خطا در اجرای ابزار %s: %s" % (tool_name, exc)
+        except Exception:
+            logger.exception("Tool %s failed", tool_name)
+            error_text = "خطا در اجرای ابزار %s" % tool_name
             self.conv.add("assistant", error_text)
             return {"type": "text", "text": error_text}
         self.conv.add("user", "Tool '%s' نتیجه: %s" % (tool_name, tool_result))

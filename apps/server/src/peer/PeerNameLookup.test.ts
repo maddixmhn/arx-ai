@@ -191,6 +191,7 @@ it("stops the worker process when idle and starts a new one on the next lookup",
 
 it("leaves a name to the proxy when the request goes through one", async () => {
   const proxy = NodeHttp.createServer((request, response) => {
+    response.setHeader("content-type", "text/plain; charset=utf-8");
     response.end(`proxied ${request.url}`);
   });
   await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
@@ -214,6 +215,7 @@ it("leaves a name to the proxy when the request goes through one", async () => {
     const response = await peers.fetch(
       "http://peer.tailnet.example:3773/.well-known/t3/environment",
     );
+    expect(response.headers.get("content-type")).toBe("text/plain; charset=utf-8");
     expect(await response.text()).toBe(
       "proxied http://peer.tailnet.example:3773/.well-known/t3/environment",
     );

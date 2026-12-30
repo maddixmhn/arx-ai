@@ -60,8 +60,12 @@ function withoutFamily(name: string, nativeFamilies: ReadonlyArray<string>): str
 }
 
 function nonVersionWords(text: string): ReadonlyArray<string> {
-  return text
-    .replace(/\(.*?\)/g, " ")
+  // Ignore everything from the first opening parenthesis to the next close on that line.
+  const words = text.replace(/[^)\r\n\u2028\u2029]+[)]?|[)\r\n\u2028\u2029]/g, (part) => {
+    const start = part.indexOf("(");
+    return start < 0 || !part.endsWith(")") ? part : part.slice(0, start) + " ";
+  });
+  return words
     .split(/[\s-]+/)
     .filter((word) => word.length > 0 && !VERSION.test(word));
 }

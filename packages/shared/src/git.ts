@@ -10,7 +10,7 @@ import {
 import * as Arr from "effect/Array";
 import * as Result from "effect/Result";
 
-import { foldLatinDiacritics } from "./path.ts";
+import { foldLatinDiacritics, stripTrailingSeparators } from "./path.ts";
 
 export const WORKTREE_BRANCH_PREFIX = "t3";
 const TEMP_WORKTREE_HEX_TOKEN = "[0-9a-f]{8}";
@@ -166,7 +166,7 @@ export function canonicalRepositoryPath(path: string): string {
 const GIT_REMOTE_HELPER = /^\s*([a-z][a-z0-9+.-]*)::([\s\S]*)$/i;
 
 function lowerCaseRemote(value: string, dropSuffix = stripGitSuffix): string {
-  return dropSuffix(value.trim().replace(/\/+$/g, "")).toLowerCase();
+  return dropSuffix(stripTrailingSeparators(value.trim(), true)).toLowerCase();
 }
 
 /** A non-ASCII host in punycode, as `URL` spells it for https; SCP keeps it raw and ssh:// escapes it. */
@@ -197,12 +197,12 @@ export function parseGitRemoteRepository(
     try {
       // Apply suffix policy to the path: `.git` may sit before a query or fragment.
       const url = new URL(value.trim().toLowerCase());
-      const path = canonicalRepositoryPath(url.pathname.replace(/\/+$/, ""));
+      const path = canonicalRepositoryPath(stripTrailingSeparators(url.pathname, true));
       const repositorySegments = path.split("/").filter((segment) => segment.length > 0);
       if (url.hostname && repositorySegments.length > 1) {
         return {
           host: asciiHost(url.hostname),
-          path: dropSuffix(repositorySegments.join("/")).replace(/\/+$/, ""),
+          path: stripTrailingSeparators(dropSuffix(repositorySegments.join("/")), true),
         };
       }
     } catch {
@@ -331,9 +331,9 @@ export function isBareGitConfig(configText: string): boolean {
   for (const rawLine of gitConfigLines(configText)) {
     let line = rawLine.trim();
     // Git accepts the first setting on the section header's own line.
-    const header = /^\[\s*([^\]]*?)\s*\](.*)$/.exec(line);
+    const header = /^\[([^\]]*)\](.*)$/.exec(line);
     if (header !== null) {
-      inCore = header[1]!.toLowerCase() === "core";
+      inCore = header[1]!.trim().toLowerCase() === "core";
       line = header[2]!.trim();
     }
     if (!inCore) continue;
