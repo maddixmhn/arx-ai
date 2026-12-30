@@ -666,7 +666,9 @@ function windowFamily(label: string): string | undefined {
   if (/[\r\n\u2028\u2029]/.test(label)) return undefined;
   const dot = label.indexOf(" · ", 1);
   if (dot > 0 && dot + 3 < label.length) return label.slice(0, dot).trim();
-  const kind = [" session", " weekly"].find((end) => label.length > end.length && label.endsWith(end));
+  const kind = [" session", " weekly"].find(
+    (end) => label.length > end.length && label.endsWith(end),
+  );
   return kind && label.slice(0, -kind.length).trim();
 }
 
