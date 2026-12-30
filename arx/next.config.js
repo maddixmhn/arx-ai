@@ -26,6 +26,16 @@ const nextConfig = {
       ],
     };
   },
+  // Search engines should discover the public showcase, not API responses or
+  // the workspace that is explicitly selected by a query parameter.
+  async headers() {
+    const noIndex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+    return [
+      { source: '/api/:path*', headers: noIndex },
+      { source: '/', has: [{ type: 'query', key: 'app' }], headers: noIndex },
+      { source: '/', has: [{ type: 'query', key: 'module' }], headers: noIndex },
+    ];
+  },
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.fallback = {

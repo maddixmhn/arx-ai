@@ -64,6 +64,7 @@
   if (load(C.storageKeys.boot) || still) {
     boot.classList.add("off");
   } else {
+    boot.classList.add("active");
     var bi = setInterval(function () {
       bt.textContent = msg.slice(0, ++k);
       if (k >= msg.length) {

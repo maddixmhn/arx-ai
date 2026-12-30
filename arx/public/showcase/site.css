@@ -31,7 +31,8 @@ html[data-look="sky"] #stage3d:after{content:"";position:absolute;inset:0;pointe
 @keyframes drift{from{transform:translate(-3%,2%) scale(1.1)}to{transform:translate(3%,-2%) scale(1.2)}}
 @keyframes float{to{transform:translate(6vw,4vh) scale(1.15)}}
 @keyframes gridrun{to{background-position:0 60px,0 0}}
-#boot{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;transition:opacity .8s,visibility .8s}
+#boot{position:fixed;inset:0;z-index:100;background:#000;display:none;place-items:center;transition:opacity .8s,visibility .8s}
+#boot.active{display:grid}
 #boot.off{opacity:0;visibility:hidden}
 #boot b{font-size:clamp(64px,14vw,180px);letter-spacing:.2em;font-weight:800;background:linear-gradient(90deg,#4fd8ff,#b07cff,#ffb86b);-webkit-background-clip:text;background-clip:text;color:transparent;animation:glitch 1.2s steps(2) infinite}
 #boot i{display:block;font:500 13px/1 ui-monospace,monospace;letter-spacing:.4em;color:#9ab;text-align:center;margin-top:14px;font-style:normal;min-height:1em}
@@ -72,7 +73,7 @@ html[data-look="earth"] .hero .earth-t,html[data-look="sky"] .hero .sky-t{displa
 .marquee span{margin:0 26px;color:var(--dim)}.marquee span:nth-child(odd){color:var(--ink)}
 @keyframes mq{to{transform:translateX(-50%)}}
 @keyframes mqr{to{transform:translateX(50%)}}
-.manifest p:not(.eyebrow){font-size:clamp(28px,4.2vw,58px);font-weight:800;line-height:1.08;letter-spacing:-.02em;color:rgba(255,255,255,.12);transition:color .6s}
+.manifest p:not(.eyebrow){font-size:clamp(28px,4.2vw,58px);font-weight:800;line-height:1.08;letter-spacing:-.02em;color:var(--ink);transition:color .6s}
 .manifest p.in{color:var(--ink)}
 .manifest p.in em{font-style:normal;color:var(--a)}
 .manifest em{font-style:normal}
@@ -108,8 +109,9 @@ html[data-look="earth"] .hero .earth-t,html[data-look="sky"] .hero .sky-t{displa
 .join>*{position:relative}.join .actions{justify-content:center}
 @keyframes spin{to{transform:rotate(1turn)}}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:1180px;margin:0 auto;padding:40px 24px;color:var(--dim);font:12px ui-monospace,monospace;letter-spacing:.15em}
-.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s}
-.reveal.in{opacity:1;transform:none}
+.reveal{opacity:1;transform:none}
+.reveal.in{animation:arx-reveal .65s ease-out}
+@keyframes arx-reveal{from{opacity:.65;transform:translateY(20px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 html[lang="fa"]{font-family:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif}
 html[lang="fa"] h1,html[lang="fa"] h2,html[lang="fa"] .motto,html[lang="fa"] .manifest p:not(.eyebrow){font-family:Lalezar,Vazirmatn,sans-serif;font-weight:400}

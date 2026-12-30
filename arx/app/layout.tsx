@@ -7,6 +7,8 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'ARX AI',
   description: 'ARX AI: voice, vision, 3D anatomy, live globe and drawing',
+  // The public showcase is a separate static document. Do not index the workspace.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
