@@ -41,7 +41,9 @@ it("handles long hosts, paths and incomplete pull request numbers", () => {
 });
 
 it("scans an unfinished model suffix once", () => {
-  expect(typeof hubRoutes([], ProviderDriverKind.make("codex"), "(".repeat(50000))).toBe("function");
+  expect(typeof hubRoutes([], ProviderDriverKind.make("codex"), "(".repeat(50000))).toBe(
+    "function",
+  );
 });
 
 it("rejects unfinished Markdown table delimiters without retrying spaces", () => {

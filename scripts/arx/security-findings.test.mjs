@@ -292,7 +292,12 @@ const cases = [
     ".test(flags)",
     "+" + "b".repeat(50000) + "!",
   ],
-  ["shared/usageLimits", "const labelGroup = label\n    .match(", ")?.[1]", "a · ".repeat(15000) + "\nx"],
+  [
+    "shared/usageLimits",
+    "const labelGroup = label\n    .match(",
+    ")?.[1]",
+    "a · ".repeat(15000) + "\nx",
+  ],
   ["shared/paletteSearch", "const LINK = ", ";", ".".repeat(50000)],
   [
     "shared/paletteSearch",
@@ -329,35 +334,41 @@ for (const [file, prefix, suffix, input] of cases) {
   ).pattern;
   check(file + " " + input[0], () => NodeAssert.equal(pattern.test(input), false));
 }
-NodeTest.test("worker dispatch rejects inherited names and accepts a registered handler", async () => {
-  const text = NodeFS.readFileSync(
-    new URL("../../apps/web/src/components/files/office/worker-rpc.ts", import.meta.url),
-    "utf8",
-  );
-  const worker = new EventTarget();
-  const replies = [];
-  const done = Promise.withResolvers();
-  worker.postMessage = (reply) => {
-    replies.push(reply);
-    if (replies.length === 3) done.resolve();
-  };
-  const source = text.slice(
-    text.indexOf("function serveWorker"),
-    text.indexOf("/** Frees the bitmaps"),
-  );
-  NodeVM.runInNewContext(NodeModule.stripTypeScriptTypes(source) + "\nserveWorker({read: value => value})", {
-    self: worker,
-    AbortController,
-    setTimeout,
-    Transfer: function Transfer() {},
-  });
-  for (const [id, method] of ["constructor", "toString", "read"].entries()) {
-    worker.dispatchEvent(new MessageEvent("message", { data: { id, method, input: "ok" } }));
-  }
-  await done.promise;
-  NodeAssert.deepEqual(
-    replies.map((reply) => reply.ok),
-    [false, false, true],
-  );
-  NodeAssert.equal(replies[2].value, "ok");
-});
+NodeTest.test(
+  "worker dispatch rejects inherited names and accepts a registered handler",
+  async () => {
+    const text = NodeFS.readFileSync(
+      new URL("../../apps/web/src/components/files/office/worker-rpc.ts", import.meta.url),
+      "utf8",
+    );
+    const worker = new EventTarget();
+    const replies = [];
+    const done = Promise.withResolvers();
+    worker.postMessage = (reply) => {
+      replies.push(reply);
+      if (replies.length === 3) done.resolve();
+    };
+    const source = text.slice(
+      text.indexOf("function serveWorker"),
+      text.indexOf("/** Frees the bitmaps"),
+    );
+    NodeVM.runInNewContext(
+      NodeModule.stripTypeScriptTypes(source) + "\nserveWorker({read: value => value})",
+      {
+        self: worker,
+        AbortController,
+        setTimeout,
+        Transfer: function Transfer() {},
+      },
+    );
+    for (const [id, method] of ["constructor", "toString", "read"].entries()) {
+      worker.dispatchEvent(new MessageEvent("message", { data: { id, method, input: "ok" } }));
+    }
+    await done.promise;
+    NodeAssert.deepEqual(
+      replies.map((reply) => reply.ok),
+      [false, false, true],
+    );
+    NodeAssert.equal(replies[2].value, "ok");
+  },
+);
