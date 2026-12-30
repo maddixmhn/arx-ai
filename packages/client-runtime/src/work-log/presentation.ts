@@ -1,3 +1,4 @@
+import { summaryLinkLabels } from "@t3tools/shared/markdownLinks";
 import {
   isOrchestrationV2WorkActive,
   isToolLifecycleItemType,
@@ -11,6 +12,7 @@ import {
 } from "@t3tools/contracts";
 import type { ToolCallVisibility } from "@t3tools/contracts/settings";
 import {
+  normalizeT3McpToolLabel,
   resolveT3McpSummaryAction,
   resolveT3McpToolDefinition,
   type T3McpToolDefinition,
@@ -217,7 +219,7 @@ export type ToolGroupSummaryKind =
   | "mixed";
 
 export function normalizeCompactToolLabel(value: string): string {
-  return value.replace(/\s+(?:complete|completed)\s*$/i, "").trim();
+  return normalizeT3McpToolLabel(value);
 }
 
 function workEntryToolName(
@@ -1206,9 +1208,7 @@ function stripBoldMarkers(text: string): string {
 }
 
 const unlinkedText = (markdown: string) =>
-  markdown
-    .replace(/!?\[([^\]]*)\]\((?:\\.|[^\\()]|\((?:\\.|[^\\()])*\))*\)/g, "$1")
-    .replace(/^[ \t]*(?:#{1,6}|[-*+]|\d+\.)[ \t]+/gm, "");
+  summaryLinkLabels(markdown, true).replace(/^[ \t]*(?:#{1,6}|[-*+]|\d+\.)[ \t]+/gm, "");
 
 const plainText = (unlinked: string) =>
   stripBoldMarkers(unlinked)

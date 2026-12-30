@@ -49,7 +49,7 @@ function providerInstanceWords(label: string): string[] {
   const toWords = (text: string) =>
     text
       .split(/\s+/u)
-      .map((word) => word.replace(/^['’]+|['’]+$/gu, ""))
+      .map((word) => word.replace(/^['’]+|(?<!['’])['’]+$/gu, ""))
       .filter(hasVisibleGlyph);
   let words = toWords(label.normalize("NFC").replace(/[^\P{P}'’]+/gu, " "));
   if (words.length === 1) words = toWords(words[0]!.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2"));

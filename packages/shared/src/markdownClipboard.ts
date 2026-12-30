@@ -41,10 +41,10 @@ function isSkippedElement(element: Element, inTableCell = false): boolean {
 }
 
 function wrapInlineMarker(content: string, marker: string): string {
-  const match = /^(\s*)([\s\S]*?)(\s*)$/.exec(content);
-  const core = match?.[2] ?? "";
+  const core = content.trim();
+  const start = content.length - content.trimStart().length;
   if (!core) return content;
-  return `${match?.[1] ?? ""}${marker}${core}${marker}${match?.[3] ?? ""}`;
+  return `${content.slice(0, start)}${marker}${core}${marker}${content.slice(start + core.length)}`;
 }
 
 // Highlighter spans or newlines identify block code even when its pre wrapper was not copied.
@@ -603,7 +603,7 @@ function serializeNode(node: Node, inTableCell: boolean, following: string): str
     // reads a `---` underline as a rule, and the underline would absorb list text above it.
     const content = serializeChildren(element, inTableCell)
       .trim()
-      .replace(/[ \t]*\n[ \t]*/g, " ")
+      .replace(/(?:(?<![ \t])[ \t]+)?\n[ \t]*/g, " ")
       .replace(/(^|[ \t])(#+)$/, "$1\\$2");
     return `${BLOCK_GUARD}${"#".repeat(Number(headingLevel))} ${content}\n\n`;
   }

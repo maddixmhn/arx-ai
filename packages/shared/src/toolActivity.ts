@@ -176,7 +176,7 @@ function stripTrailingExitCode(value: string | undefined): string | undefined {
   if (!trimmed) {
     return undefined;
   }
-  const match = /^(?<output>[\s\S]*?)(?:\s*<exited with exit code \d+>)\s*$/iu.exec(trimmed);
+  const match = /^(?<output>[\s\S]*?)(?:<exited with exit code \d+>)\s*$/iu.exec(trimmed);
   const output = match?.groups?.output?.trim() ?? trimmed;
   return output.length > 0 ? output : undefined;
 }

@@ -544,7 +544,7 @@ const make = Effect.gen(function* () {
     params.set("resource", url);
     if (discovery.scopes.length > 0) params.set("scope", discovery.scopes.join(" "));
     // Google issues a refresh token only when asked for offline access.
-    if (authorization.hostname.endsWith("google.com")) {
+    if (isGoogleAuthorizationHost(authorization.hostname)) {
       params.set("access_type", "offline");
       params.set("prompt", "consent");
     }
@@ -857,3 +857,7 @@ const make = Effect.gen(function* () {
 });
 
 export const layer = Layer.effect(McpClientOAuth, make);
+
+export function isGoogleAuthorizationHost(hostname: string): boolean {
+  return hostname === "google.com" || hostname.endsWith(".google.com");
+}

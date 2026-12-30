@@ -12,6 +12,7 @@ import {
   isWindowsAbsolutePath,
   isWindowsDrivePath,
   stripSlashPrefixedWindowsDrive,
+  stripTrailingSeparators,
   workspaceRelativeFilePath,
 } from "./path.ts";
 import {
@@ -332,7 +333,7 @@ export function inlineCodeFilePathCandidate(codeText: string): string | null {
     if (/[&',!#%?]/.test(decodedPath)) return null;
     const firstSegment = withoutPosition.split("/", 1)[0] ?? withoutPosition;
     if (looksLikeHostname(firstSegment, hasPosition)) return null;
-    const path = withoutPosition.replace(/[/\\]+$/, "");
+    const path = stripTrailingSeparators(withoutPosition, false);
     const basename = path.slice(nameStart(path, true));
     if (VERSION_SUFFIX_PATTERN.test(basename)) return null;
     if (!hasExtensionOrIsDotfile(basename)) {
@@ -433,9 +434,9 @@ export type MarkdownImageSource =
 // A POSIX filename may contain a backslash, so only Windows roots treat it as a separator.
 function joinWorkspacePath(workspaceRoot: string, relativePath: string): string {
   if (!isWindowsAbsolutePath(workspaceRoot)) {
-    return `${workspaceRoot.replace(/\/+$/, "")}/${relativePath.replace(/^\/+/, "")}`;
+    return `${stripTrailingSeparators(workspaceRoot, true)}/${relativePath.replace(/^\/+/, "")}`;
   }
-  const root = workspaceRoot.replace(/[\\/]+$/, "");
+  const root = stripTrailingSeparators(workspaceRoot, false);
   return `${root}\\${relativePath.replace(/[\\/]/g, "\\").replace(/^\\+/, "")}`;
 }
 
@@ -699,7 +700,7 @@ const PARAGRAPH_INTERRUPTION_PATTERN =
   /^(?:>|`{3,}(?![^`]*`)|~{3,}|(?:[-+*]|\d{1,9}[.)])(?: |$)|#{1,6}(?: |$)|([-*_]) *(?:\1 *){2,}$)/;
 
 const FOOTNOTE_DEFINITION_PATTERN = /^\[\^(?:\\[\\[\]]|\\(?![\\[\]])|[^ \t\r\n\\[\]]){1,999}\]: */;
-const TABLE_DELIMITER_PATTERN = /^\|? *:?-+:? *(?:\| *:?-+:? *)*\|? *$/;
+const TABLE_DELIMITER_PATTERN = /^\|? *:?-+:? *(?:\| *:?-+:? *)*(?:\| *)?$/;
 
 const BLOCKQUOTE = 0;
 // A recovered list block continues within the original code block's four-column prefix.
@@ -1406,3 +1407,25 @@ export function absoluteFilePathMatches(
 
 // A drive path that has not reached whitespace yet: `C:`, `C:\Users\me`, `C:/work`.
 export const UNFINISHED_DRIVE_PATH = /(?:^|\W)[A-Za-z]:(?:[\\/]\S*)?$/;
+
+/** Keep inline link labels in compact summaries. Each closing bracket is scanned once. */
+export function summaryLinkLabels(text: string, allowEmpty: boolean): string {
+  const destination = markdownLinkDestinationScanner(text);
+  let out = "";
+  let cursor = 0;
+  let search = 0;
+  while (search < text.length) {
+    const open = text.indexOf("[", search);
+    if (open < 0) break;
+    const close = text.indexOf("]", open + 1);
+    if (close < 0) break;
+    search = close + 1;
+    if (!allowEmpty && close === open + 1) continue;
+    const link = destination(search);
+    if (!link) continue;
+    out += text.slice(cursor, text[open - 1] === "!" ? open - 1 : open);
+    out += text.slice(open + 1, close);
+    cursor = search = link.end;
+  }
+  return out + text.slice(cursor);
+}

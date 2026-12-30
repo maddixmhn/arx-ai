@@ -19,8 +19,8 @@ const base = `http://127.0.0.1:${port}`;
 
 // Stands in for the ARX app, which lives in its own repository.
 const arx = createServer((request, response) => {
-  response.setHeader("content-type", "text/html");
-  response.end(`<h1>ARX ${request.url}</h1>`);
+  response.setHeader("content-type", "text/plain; charset=utf-8");
+  response.end(`ARX ${request.url}`);
 }).listen(38773, "127.0.0.1");
 
 const server = spawn(process.execPath, ["apps/server/dist/bin.mjs"], {
@@ -72,7 +72,12 @@ try {
   });
   await step("arx-page", async () => {
     await page.goto(`${base}/arx`);
-    await page.frameLocator('iframe[title="ARX"]').getByText("module=anatomy").waitFor();
+    const frame = page.frameLocator('iframe[title="ARX"]');
+    await frame.getByText("module=anatomy").waitFor();
+    assert.equal(
+      await frame.locator("body").evaluate((body) => body.ownerDocument.contentType),
+      "text/plain",
+    );
     await page.getByRole("button", { name: "Globe" }).click();
     await page.frameLocator('iframe[title="ARX"]').getByText("module=globe").waitFor();
     await page.locator('button[aria-pressed="true"]', { hasText: "Globe" }).waitFor();

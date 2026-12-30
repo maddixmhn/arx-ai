@@ -70,8 +70,8 @@ function parseGitLabAuth(input: SourceControlAuthProbeInput) {
   const account =
     authenticatedHost?.account ??
     matchFirst(output, [
-      /Logged in to .* as\s+([^\s(]+)/iu,
-      /Logged in to .* account\s+([^\s(]+)/iu,
+      /^(?:(?!Logged in to ).)*Logged in to .* as\s+([^\s(]+)/imu,
+      /^(?:(?!Logged in to ).)*Logged in to .* account\s+([^\s(]+)/imu,
       /account:\s*([^\s(]+)/iu,
     ]);
   const host = authenticatedHost?.host ?? parseCliHost(output);

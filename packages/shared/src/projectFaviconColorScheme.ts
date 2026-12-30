@@ -2,7 +2,41 @@ import * as Base64 from "effect/encoding/Base64";
 import * as Result from "effect/Result";
 
 const SVG_DATA_URL_PREFIX = "data:image/svg+xml;base64,";
-const STYLE_ELEMENT_RE = /<!--[\s\S]*?-->|(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi;
+// A missing terminator rules out every later opener of the same kind.
+function replaceStyles(svg: string, render: (open: string, css: string, close: string) => string) {
+  const starts = /<!--|<style\b/gi;
+  const ends = /<\/style>/gi;
+  let comments = true;
+  let styles = true;
+  let cursor = 0;
+  let result = "";
+  for (let match = starts.exec(svg); match; match = starts.exec(svg)) {
+    if (match[0] === "<!--") {
+      if (!comments) continue;
+      const end = svg.indexOf("-->", starts.lastIndex);
+      if (end < 0) comments = false;
+      else starts.lastIndex = end + 3;
+      continue;
+    }
+    if (!styles) continue;
+    const openEnd = svg.indexOf(">", starts.lastIndex);
+    ends.lastIndex = openEnd + 1;
+    const close = openEnd < 0 ? null : ends.exec(svg);
+    if (!close) {
+      styles = false;
+      continue;
+    }
+    result += svg.slice(cursor, match.index);
+    result += render(
+      svg.slice(match.index, openEnd + 1),
+      svg.slice(openEnd + 1, close.index),
+      close[0],
+    );
+    cursor = starts.lastIndex = ends.lastIndex;
+  }
+  return result + svg.slice(cursor);
+}
+
 const CSS_COMMENT_RE = /\/\*[\s\S]*?\*\//g;
 const COLOR_SCHEME_MEDIA_RE = /@media\s*\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)\s*\{/gi;
 const AT_RULE_BLOCK_RE = /@[^{};]*\{/g;
@@ -29,28 +63,24 @@ export function resolveProjectFaviconColorScheme(url: string, scheme: FaviconCol
 /** {@link resolveProjectFaviconColorScheme} for SVG source text. */
 export function resolveSvgColorScheme(svg: string, scheme: FaviconColorScheme) {
   let stylesheet = "";
-  const styled = svg.replace(
-    STYLE_ELEMENT_RE,
-    (match, open: string, css: string | undefined, close: string) => {
-      if (css === undefined) return match;
-      const mediaAttribute = open.match(MEDIA_ATTRIBUTE_RE);
-      const media = (mediaAttribute?.[1] ?? mediaAttribute?.[2])?.trim();
-      if (media) {
-        const condition = media.match(COLOR_SCHEME_CONDITION_RE);
-        if (!condition) return match;
-        if (condition[1]?.toLowerCase() !== scheme) return "";
-        open = open.replace(MEDIA_ATTRIBUTE_RE, "");
-      }
-      // Comments can hold braces or a commented-out `@media`, which the block matcher would count.
-      const resolvedCss = replaceBlocks(
-        css.replace(CSS_COMMENT_RE, ""),
-        COLOR_SCHEME_MEDIA_RE,
-        (match, body) => (match[1]?.toLowerCase() === scheme ? body : ""),
-      );
-      stylesheet += `${resolvedCss}\n`;
-      return `${open}${resolvedCss}${close}`;
-    },
-  );
+  const styled = replaceStyles(svg, (open, css, close) => {
+    const mediaAttribute = open.match(MEDIA_ATTRIBUTE_RE);
+    const media = (mediaAttribute?.[1] ?? mediaAttribute?.[2])?.trim();
+    if (media) {
+      const condition = media.match(COLOR_SCHEME_CONDITION_RE);
+      if (!condition) return open + css + close;
+      if (condition[1]?.toLowerCase() !== scheme) return "";
+      open = open.replace(MEDIA_ATTRIBUTE_RE, "");
+    }
+    // Comments can hold braces or a commented-out `@media`, which the block matcher would count.
+    const resolvedCss = replaceBlocks(
+      css.replace(CSS_COMMENT_RE, ""),
+      COLOR_SCHEME_MEDIA_RE,
+      (match, body) => (match[1]?.toLowerCase() === scheme ? body : ""),
+    );
+    stylesheet += `${resolvedCss}\n`;
+    return `${open}${resolvedCss}${close}`;
+  });
   const rootColor = lastRootColor(stylesheet);
   return rootColor === undefined ? styled : withRootColor(styled, rootColor);
 }

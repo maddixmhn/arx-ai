@@ -666,7 +666,7 @@ function trimPathEntry(entry: string, platform: NodeJS.Platform): string {
 
 // POSIX PATH entries are literal: whitespace and quotes are part of the directory name.
 function normalizePathEntry(entry: string, platform: NodeJS.Platform): string {
-  return platform === "win32" ? entry.trim().replace(/^"+|"+$/g, "") : entry;
+  return platform === "win32" ? entry.trim().replace(/^"+|(?<!")"+$/g, "") : entry;
 }
 
 function pathDelimiterForPlatform(platform: NodeJS.Platform): string {

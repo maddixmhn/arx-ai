@@ -62,9 +62,9 @@ def market_overview() -> dict:
             }
         out["coins"] = coins
         out["sources"]["coingecko"] = "https://api.coingecko.com (keyless, ~1-2 min delay)"
-    except Exception as exc:
+    except Exception:
         out["coins"] = {}
-        out["sources"]["coingecko"] = f"unavailable: {str(exc)[:120]}"
+        out["sources"]["coingecko"] = "unavailable"
 
     try:
         fng = _get_json("https://api.alternative.me/fng/?limit=1")
@@ -74,18 +74,18 @@ def market_overview() -> dict:
             "label": entry.get("value_classification"),
         }
         out["sources"]["alternative.me"] = "https://alternative.me/fng/ (daily index)"
-    except Exception as exc:
+    except Exception:
         out["fear_greed"] = None
-        out["sources"]["alternative.me"] = f"unavailable: {str(exc)[:120]}"
+        out["sources"]["alternative.me"] = "unavailable"
 
     try:
         rates = _get_json("https://open.er-api.com/v6/latest/USD")
         r = rates.get("rates") or {}
         out["usd_rates"] = {k: r.get(k) for k in FIAT if r.get(k) is not None}
         out["sources"]["er-api"] = "https://open.er-api.com (daily fiat close)"
-    except Exception as exc:
+    except Exception:
         out["usd_rates"] = {}
-        out["sources"]["er-api"] = f"unavailable: {str(exc)[:120]}"
+        out["sources"]["er-api"] = "unavailable"
 
     return out
 
@@ -104,8 +104,8 @@ def market_trending() -> dict:
                 "score": coin.get("score"),
             })
         out["source"] = "https://api.coingecko.com/api/v3/search/trending"
-    except Exception as exc:
-        out["error"] = str(exc)[:160]
+    except Exception:
+        out["error"] = "Market data unavailable"
     return out
 
 
@@ -137,8 +137,8 @@ def market_history(args: dict) -> dict:
             "series": shown,
             "source": "https://api.coingecko.com (daily close)",
         }
-    except Exception as exc:
-        return {"coin": coin, "error": str(exc)[:160]}
+    except Exception:
+        return {"coin": coin, "error": "Market data unavailable"}
 
 
 def get_market_tools():

@@ -528,3 +528,10 @@ it.effect("authenticates a confidential client with Basic when the server lists 
     ]);
   }).pipe(Effect.scoped, Effect.provide(layer)),
 );
+
+it("limits offline consent parameters to Google hosts", () => {
+  assert.isTrue(McpClientOAuth.isGoogleAuthorizationHost("google.com"));
+  assert.isTrue(McpClientOAuth.isGoogleAuthorizationHost("accounts.google.com"));
+  assert.isFalse(McpClientOAuth.isGoogleAuthorizationHost("othergoogle.com"));
+  assert.isFalse(McpClientOAuth.isGoogleAuthorizationHost("google.com.example"));
+});

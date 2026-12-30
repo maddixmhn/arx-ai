@@ -1,3 +1,4 @@
+import { summaryLinkLabels } from "@t3tools/shared/markdownLinks";
 import type {
   ModelSelection,
   OrchestrationV2TurnItemStatus,
@@ -208,8 +209,7 @@ const CHILD_TASK_ENDED = /^Child task ended with status\b/i;
 function markdownText(markdown: string): string {
   if (!/[[#*`_-]/.test(markdown)) return markdown;
   return (
-    markdown
-      .replace(/!?\[([^\]]+)\]\((?:\\.|[^\\()]|\((?:\\.|[^\\()])*\))*\)/g, "$1")
+    summaryLinkLabels(markdown, false)
       .replace(/^[ \t]*[-*][ \t]+/gm, "")
       .replace(/^[ \t]{0,3}#{1,6}[ \t]+(?=\S)/gm, "")
       // Odd parts are code spans, where `*` and `_` are literal.

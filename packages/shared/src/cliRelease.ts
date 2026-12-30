@@ -1,3 +1,4 @@
+import { stripTrailingSeparators } from "./path.ts";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -48,13 +49,16 @@ export function cliReleaseDownloadBaseUrl(
   version: string,
   baseUrl: string | undefined = CLI_RELEASE_DEFAULT_BASE_URL,
 ): string {
-  return `${(baseUrl?.trim() || CLI_RELEASE_DEFAULT_BASE_URL).replace(/\/+$/, "")}/v${version}`;
+  return `${stripTrailingSeparators(baseUrl?.trim() || CLI_RELEASE_DEFAULT_BASE_URL, true)}/v${version}`;
 }
 
 /** `segments` added to `baseUrl`'s path, keeping its query, such as a signed mirror URL's token. */
 export function releaseAssetUrl(baseUrl: string, ...segments: ReadonlyArray<string>): string {
   const url = new URL(baseUrl);
-  url.pathname = [url.pathname.replace(/\/+$/, ""), ...segments.map(encodeURIComponent)].join("/");
+  url.pathname = [
+    stripTrailingSeparators(url.pathname, true),
+    ...segments.map(encodeURIComponent),
+  ].join("/");
   return url.toString();
 }
 

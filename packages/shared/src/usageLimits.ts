@@ -661,13 +661,24 @@ const WINDOW_KIND_ORDER: Record<ServerProviderUsageWindow["kind"], number> = {
   other: 3,
 };
 
+// "Claude and GPT · Weekly" and "gemini session" both start with the family's name.
+function windowFamily(label: string): string | undefined {
+  if (/[\r\n\u2028\u2029]/.test(label)) return undefined;
+  const dot = label.indexOf(" · ", 1);
+  if (dot > 0 && dot + 3 < label.length) return label.slice(0, dot).trim();
+  const kind = [" session", " weekly"].find(
+    (end) => label.length > end.length && label.endsWith(end),
+  );
+  return kind && label.slice(0, -kind.length).trim();
+}
+
 function antigravityWindowGroup(window: Pick<ServerProviderUsageWindow, "id" | "label">): {
   readonly rank: number;
   readonly key: string;
 } {
   // Older servers separate the family with a dot. The primary family now omits its name.
   const label = window.label.trim().toLowerCase();
-  const labelGroup = label.match(/^(.+?)(?: · .+| session| weekly)$/)?.[1]?.trim();
+  const labelGroup = windowFamily(label);
   const idPrefix = window.id.match(/^(.+)-[^-]+$/)?.[1]?.toLowerCase();
   const key =
     idPrefix ?? (labelGroup !== "antigravity" ? labelGroup : null) ?? window.id.toLowerCase();
@@ -1098,7 +1109,10 @@ export function hubRoutes(
   // Claude Code's 1M-context suffix is not part of the model id a hub routes.
   const full = model?.replace(/\[1m\]$/i, "");
   // The hub routes a thinking suffix such as "gpt-5.2(high)" by its base model when one lists it.
-  const base = full?.replace(/\([^)]*\)$/, "");
+  const suffix = full?.endsWith(")")
+    ? full.indexOf("(", full.lastIndexOf(")", full.length - 2) + 1)
+    : -1;
+  const base = suffix < 0 ? full : full?.slice(0, suffix);
   const lists = (id: string | undefined) =>
     sources.some((source) => source.accounts.some((account) => account.models?.includes(id ?? "")));
   const slug = lists(base) ? base : full;
