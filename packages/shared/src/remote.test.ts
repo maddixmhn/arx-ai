@@ -71,7 +71,19 @@ describe("remote", () => {
     const appLink = buildPairingAppLink(pairingUrl);
     expect(appLink.startsWith("arxai://pair?")).toBe(true);
     expect(readPairingAppLink(appLink)).toBe(pairingUrl);
-    expect(readPairingAppLink(appLink.replace("t3code:", "arxai-dev:"))).toBe(pairingUrl);
+    const developmentLink = appLink.replace("arxai:", "arxai-dev:");
+    expect(developmentLink).not.toBe(appLink);
+    expect(readPairingAppLink(developmentLink)).toBe(pairingUrl);
+    const upstreamScheme = "t3code";
+    for (const invalidLink of [
+      appLink.replace("arxai:", `${upstreamScheme}:`),
+      appLink.replace("arxai:", "arxai-preview:"),
+      appLink.replace("//pair?", "//pair.evil.test?"),
+      appLink.replace("//pair?", "//pair:9000?"),
+      appLink.replace("//pair?", "//user@pair?"),
+    ]) {
+      expect(readPairingAppLink(invalidLink), invalidLink).toBeNull();
+    }
     expect(readPairingAppLink("arxai://pair")).toBeNull();
     expect(readPairingAppLink(appLink.replace("//pair?", "//pair/other?"))).toBeNull();
     expect(

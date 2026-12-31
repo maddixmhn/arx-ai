@@ -6,7 +6,7 @@ const PAIRING_TOKEN_PARAM = "token";
 const HOSTED_PAIRING_HOST_PARAM = "host";
 const HOSTED_PAIRING_LABEL_PARAM = "label";
 const PAIRING_APP_LINK_PARAM = "pairingUrl";
-const APP_LINK_PROTOCOL = /^t3code(?:-[a-z]+)?:$/;
+const APP_LINK_PROTOCOL = /^arxai(?:-dev)?:$/;
 const SUPPORTED_REMOTE_BACKEND_PROTOCOLS = new Set(["http:", "https:", "ws:", "wss:"]);
 
 export const readHashParams = (url: URL): URLSearchParams =>
@@ -193,10 +193,10 @@ export const readHostedPairingRequest = (url: URL): HostedPairingRequest | null 
 export const buildPairingAppLink = (pairingUrl: string): string =>
   `arxai://pair?${new URLSearchParams([[PAIRING_APP_LINK_PARAM, pairingUrl]])}`;
 
-/** Reads the pairing URL from a `arxai://pair` link on any app channel scheme. */
+/** Reads the pairing URL from a production or development ARX AI pairing link. */
 export const readPairingAppLink = (value: string): string | null => {
   const url = parseUrl(value);
-  if (!url) return null;
+  if (!url || url.username || url.password) return null;
   if (!APP_LINK_PROTOCOL.test(url.protocol) || url.host !== "pair") return null;
   if (url.pathname !== "" && url.pathname !== "/") return null;
   return url.searchParams.get(PAIRING_APP_LINK_PARAM)?.trim() || null;

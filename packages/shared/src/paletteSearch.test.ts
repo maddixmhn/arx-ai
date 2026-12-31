@@ -231,15 +231,15 @@ describe("scoreThreadSearch", () => {
           branch: "t3/diagnose-connect",
           projectTitle: "t3code",
         }),
-        thread("ARX Connect Tunnel Lifecycle Review", { projectTitle: "t3code" }),
+        thread("t3 Connect Tunnel Lifecycle Review", { projectTitle: "t3code" }),
       ])[0],
-    ).toBe("ARX Connect Tunnel Lifecycle Review");
+    ).toBe("t3 Connect Tunnel Lifecycle Review");
     expect(
       rankTitles("t3code", [
         thread("Fix sidebar lag", { ...busy, projectTitle: "t3code", branch: "t3code/sidebar" }),
-        thread("ARX AI vs Gemini Token Volume", { projectTitle: "slophouse" }),
+        thread("t3code vs Gemini Token Volume", { projectTitle: "slophouse" }),
       ])[0],
-    ).toBe("ARX AI vs Gemini Token Volume");
+    ).toBe("t3code vs Gemini Token Volume");
   });
 
   it("matches pull request numbers, branches, and projects with every token somewhere", () => {
@@ -523,14 +523,17 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
       pullRequests: [
         {
           number: 22889,
-          references: ["maddixmhn/arx-ai#22889", "https://github.com/pingdotgg/t3code/pull/22889"],
+          references: [
+            "acme/agentworkbench#22889",
+            "https://github.com/acme/agentworkbench/pull/22889",
+          ],
         },
       ],
     });
     for (const query of [
-      "t3code#22889",
-      "github.com/pingdotgg/t3code/pull/22889",
-      "https://github.com/pingdotgg/t3code/pull/22889/files",
+      "agentworkbench#22889",
+      "github.com/acme/agentworkbench/pull/22889",
+      "https://github.com/acme/agentworkbench/pull/22889/files",
       "5fe6f59c",
       "beebox",
     ]) {
@@ -538,7 +541,7 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
     }
     expect(scoreThreadSearch("github.com", subject, NOW)).toBeNull();
     // A number is never cut short.
-    for (const query of ["github.com/pingdotgg/t3code/pull/2288", "t3code#2288"]) {
+    for (const query of ["github.com/acme/agentworkbench/pull/2288", "agentworkbench#2288"]) {
       expect(scoreThreadSearch(foldSearchQuery(query), subject, NOW), query).toBeNull();
     }
   });

@@ -24,6 +24,8 @@ jobs:
       - run: vp run check
         env:
           NODE_OPTIONS: --max-old-space-size=8192
+      - name: Shared unit tests
+        run: vp run --filter @t3tools/shared test
 
   app:
     runs-on: ubuntu-24.04

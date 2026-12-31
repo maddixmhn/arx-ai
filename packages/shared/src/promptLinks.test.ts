@@ -175,6 +175,23 @@ describe("link round trips", () => {
     expect(promptLinkAppPath("https://app.t3.codes/settings/general")).toBeNull();
     expect(promptLinkAppPath("https://evil.test/new?prompt=hi")).toBeNull();
     expect(promptLinkAppPath("arxai://app/index.html")).toBeNull();
+    expect(promptLinkAppPath("arxai://new/?prompt=hi")).toBe("/new?prompt=hi");
+    expect(promptLinkAppPath("arxai-dev://threads/env-1/thread-1/?prompt=hi")).toBe(
+      "/env-1/thread-1?prompt=hi",
+    );
+    const upstreamScheme = "t3code";
+    for (const url of [
+      `${upstreamScheme}://new?prompt=hi`,
+      "arxai-preview://new?prompt=hi",
+      "arxai://new.evil.test?prompt=hi",
+      "arxai://new:9000?prompt=hi",
+      "arxai://user@new?prompt=hi",
+      "arxai://new/extra?prompt=hi",
+      "arxai://threads/env-1/thread-1/extra",
+      "https://user@app.t3.codes/new?prompt=hi",
+    ]) {
+      expect(promptLinkAppPath(url), url).toBeNull();
+    }
   });
 
   it("maps links in browsers without URL.canParse, such as Safari before 17", () => {

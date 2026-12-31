@@ -100,6 +100,16 @@ const EXACT = [
   ["packages/shared/src/providerAuthReturnUrl.ts", '["t3code:", ', '["arxai:", '],
   ["packages/shared/src/promptLinks.ts", 'scheme = "t3code"', 'scheme = "arxai"'],
   [
+    "packages/shared/src/promptLinks.ts",
+    "const APP_SCHEME = /^t3code(?:-[a-z]+)?:$/;",
+    "const APP_SCHEME = /^arxai(?:-dev)?:$/;",
+  ],
+  [
+    "packages/shared/src/remote.ts",
+    "const APP_LINK_PROTOCOL = /^t3code(?:-[a-z]+)?:$/;",
+    "const APP_LINK_PROTOCOL = /^arxai(?:-dev)?:$/;",
+  ],
+  [
     "apps/desktop/src/app/DesktopUserData.ts",
     'input.appDataDirectory, "t3code", "Local State"',
     'input.appDataDirectory, "arx-ai", "Local State"',
