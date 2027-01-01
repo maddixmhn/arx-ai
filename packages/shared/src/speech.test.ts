@@ -87,7 +87,7 @@ describe("resolveSpeechVocabulary", () => {
     const resolved = resolveSpeechVocabulary({
       personal,
       project: [{ term: "effect", aliases: ["a fact"] }],
-      hints: ["  ARX AI   Code ", "word1", "", "x".repeat(51), "t3 code"],
+      hints: ["  ARX   AI ", "word1", "", "x".repeat(51), "arx ai"],
     });
     expect(resolved.speechHints).toEqual(["ARX AI"]);
     expect(resolved.speechCustomWords).toHaveLength(100);
